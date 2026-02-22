@@ -68,7 +68,7 @@ let comments: sampleComments[] = [
 
 export default function Blogs () {
     return (
-        <>
+        <div className="p-10">
             <div className="inline-flex w-full py-5 gap-2">
                 <Input placeholder="What's on your mind?"/>
                 <Button variant={"outline"} color={"#4170f1"}>Post</Button>
@@ -119,6 +119,6 @@ export default function Blogs () {
                     </Card>
                 </div>
             ))}
-        </>
+        </div>
     );
 }

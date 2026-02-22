@@ -1,34 +1,56 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
-import type { AuthResponse, LoginPayload } from './types';
+import supabase from '../../db/supabase';
+import type { AuthError, Session } from '@supabase/supabase-js';
+import type { SignInPayload, SignUpPayload } from './types';
 
-export const loginUser = createAsyncThunk<
-    AuthResponse,
-    LoginPayload,
-    { rejectValue: string }
->(
-    'auth/loginUser',
+export const signIn = createAsyncThunk<Session, SignInPayload, { rejectValue: string }> (
+    'auth/signIn',
     async (credentials, { rejectWithValue }) => {
-        try {
-            const response = await fetch('/api/auth/login', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(credentials),
-            });
+        const { data, error } = await supabase.auth.signInWithPassword(credentials);
+        
+        if (error) {
+            return rejectWithValue(error.message);
+        }
+        
+        if (!data.session) {
+            return rejectWithValue('No session returned');
+        }
+        return data.session;
+    }
+);
 
-            if (!response.ok) {
-                return rejectWithValue('Login failed');
-            }
+export const signUp = createAsyncThunk<Session | null, SignUpPayload, { rejectValue: string }> (
+    'auth/signUp',
+    async (credentials, { rejectWithValue }) => {
+        const { data, error } = await supabase.auth.signUp(credentials);
+        
+        if (error) {
+            return rejectWithValue(error.message);
+        }
 
-            return await response.json();
-        } catch (error) {
-            return rejectWithValue(error instanceof Error ? error.message : 'Unknown error');
+        return data.session
+    }
+);
+
+export const signOut = createAsyncThunk<void, void, { rejectValue: string }> (
+    "auth/signOut",
+    async (_, { rejectWithValue }) => {
+        const { error } = await supabase.auth.signOut();
+
+        if (error) {
+            return rejectWithValue(error.message);
         }
     }
 );
 
-export const logoutUser = createAsyncThunk<void>(
-    'auth/logoutUser',
-    async () => {
-        await fetch('/api/auth/logout', { method: 'POST' });
+export const initializeAuth = createAsyncThunk<Session | null, void, { rejectValue: string }> (
+    "auth/initializeAuth",
+    async (_, { rejectWithValue }) => {
+        const { data, error } = await supabase.auth.getSession();
+
+        if (error) {
+            return rejectWithValue(error.message);
+        }
+        return data.session;
     }
 );

@@ -1,30 +1,19 @@
-import { type PayloadAction } from '@reduxjs/toolkit';
-
-export interface User {
-    id: string;
-    email: string;
-    name: string;
-}
+import type { Session, User } from '@supabase/supabase-js';
 
 export interface AuthState {
     user: User | null;
-    isLoading: boolean;
+    session: Session | null;
+    loading: boolean;
+    initialized: boolean;
     error: string | null;
-    isAuthenticated: boolean;
 }
 
-export interface LoginPayload {
+export interface SignInPayload {
     email: string;
     password: string;
 }
 
-export interface RegisterPayload {
+export interface SignUpPayload {
     email: string;
     password: string;
-    name: string;
-}
-
-export interface AuthResponse {
-    user: User;
-    token: string;
 }
